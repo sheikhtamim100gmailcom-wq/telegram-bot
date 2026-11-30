@@ -1,7 +1,8 @@
+import asyncio
 import random
+import os
 from telegram import Update
 from telegram.ext import ApplicationBuilder, CommandHandler, ContextTypes
-import os
 
 TOKEN = os.environ.get("BOT_TOKEN")
 
@@ -12,18 +13,15 @@ async def signal(update: Update, context: ContextTypes.DEFAULT_TYPE):
     pairs = ["EUR/USD", "GBP/USD", "USD/JPY"]
     pair = random.choice(pairs)
     direction = random.choice(["BUY 📈", "SELL 📉"])
-    
-    await update.message.reply_text(
-        f"📊 SIGNAL\n\n"
-        f"Pair: {pair}\n"
-        f"Direction: {direction}\n"
-        f"Time: 15M\n\n"
-        f"⚠️ Eta demo signal, real trade er age nije check kore nio"
-    )
+    await update.message.reply_text(f"📊 SIGNAL\n\nPair: {pair}\nDirection: {direction}\nTime: 15M")
 
-app = ApplicationBuilder().token(TOKEN).build()
-app.add_handler(CommandHandler("start", start))
-app.add_handler(CommandHandler("signal", signal))
+async def main():
+    app = ApplicationBuilder().token(TOKEN).build()
+    app.add_handler(CommandHandler("start", start))
+    app.add_handler(CommandHandler("signal", signal))
+    print("Bot is running...")
+    await app.run_polling()
 
-print("Bot is running...")
-app.run_polling()
+if __name__ == "__main__":
+    asyncio.set_event_loop(asyncio.new_event_loop())
+    asyncio.get_event_loop().run_until_complete(main())
